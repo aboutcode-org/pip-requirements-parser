@@ -240,6 +240,11 @@ class TestJoinLines:
 
 class TestProcessFile:
 
+    def test_dumps_preserves_standalone_comment_indent(self, parse_requirement_text) -> None:
+        text = "example==1.0 # inline\n    # via parent\n\t# via another-parent\n"
+        rf = parse_requirement_text(text)
+        assert rf.dumps() == text
+
     def test_can_dumps_name_at_url_requirements_from_file(self, parse_requirement_text) -> None:
         text = "name@http://foo.com\n"
         rf = parse_requirement_text(text)

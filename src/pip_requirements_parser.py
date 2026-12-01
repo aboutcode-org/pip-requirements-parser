@@ -1537,10 +1537,10 @@ def join_lines(lines_enum: ReqFileLines) -> ReqFileLines:
     new_line: List[str] = []
     for line_number, line in lines_enum:
         if not line.endswith("\\") or COMMENT_RE.match(line):
-            if COMMENT_RE.match(line):
-                # this ensures comments are always matched later
-                line = " " + line
             if new_line:
+                if COMMENT_RE.match(line):
+                    # Separate the comment from the preceding continued text.
+                    line = " " + line
                 new_line.append(line)
                 assert primary_line_number is not None
                 yield primary_line_number, "".join(new_line)
@@ -1571,7 +1571,7 @@ def split_comments(lines_enum: ReqFileLines) -> ReqFileLines:
         if len(parts) == 1:
             part = parts[0]
             if part.startswith('#'):
-                yield CommentLine(line_number=line_number, line=part)
+                yield CommentLine(line_number=line_number, line=line.rstrip())
             else:
                 yield TextLine(line_number=line_number, line=part)
 
